@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel interno — Histórias que Continuam</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a36">
+  <link rel="icon" href="assets/icone-192.png">
+  <style>
+    .menu { max-width: 900px; width: 100%; margin: 0 auto; padding: 32px 20px 48px; text-align: center; }
+    .menu .logo { width: 170px; }
+    .menu h1 { margin-top: 14px; }
+    .opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; text-align: left; margin-top: 24px; }
+    .opcao { display: block; background: #fff; border-radius: 16px; padding: 22px; text-decoration: none; color: var(--texto);
+      box-shadow: 0 4px 16px rgba(20, 82, 38, .08); border-left: 6px solid var(--verde-escuro); transition: transform .15s, box-shadow .15s; }
+    .opcao:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(20, 82, 38, .14); }
+    .opcao.publica { border-left-color: var(--verde-claro); }
+    .opcao .icone { font-size: 1.8rem; }
+    .opcao b { display: block; font-size: 1.15rem; color: var(--verde-escuro); margin: 6px 0 4px; }
+    .opcao span { color: var(--cinza); font-size: .92rem; line-height: 1.4; }
+  </style>
+</head>
+<body class="publico">
+  <div id="painel" style="display:none">
+    <div class="menu">
+      <img class="logo" src="assets/logo.png" alt="Histórias que Continuam">
+      <h1>Painel interno</h1>
+      <p class="sub">Para o público, deixe o tablet no formulário. Para voltar ao painel: dois toques na logo do formulário.</p>
+      <div class="opcoes">
+        <a class="opcao" href="painel-sorteio.html">
+          <div class="icone">🎲</div><b>Painel do Sorteio</b>
+          <span>Prêmios, telão do sorteio, ganhadores e mensagens de WhatsApp para eles.</span>
+        </a>
+        <a class="opcao" href="painel-grupos.html">
+          <div class="icone">👥</div><b>Painel dos Grupos</b>
+          <span>Quem vai entrar nos dois grupos, só no Grupo dos Doadores ou só no Projeto. Copiar telefones e marcar quem já foi adicionado.</span>
+        </a>
+        <a class="opcao publica" href="javascript:sair()">
+          <div class="icone">💚</div><b>Voltar ao formulário</b>
+          <span>Fecha o painel e deixa o tablet pronto para o público.</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/patrocinadores.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>protegerPagina(() => {});</script>
+</body>
+</html>

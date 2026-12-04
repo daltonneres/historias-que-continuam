@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórias que Continuam — Campanha de Doação</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f7a36">
+  <link rel="icon" href="assets/icone-192.png">
+</head>
+<body class="publico">
+  <div class="palco-publico">
+  <div class="apresentacao">
+    <img class="logo" id="logo-acesso" src="assets/logo.png" alt="Histórias que Continuam" draggable="false">
+    <p class="slogan">Doe sangue. Doe órgãos.<br>Faça outras histórias continuarem.</p>
+    <p class="slogan-sub">Campanha de doação de órgãos e sangue</p>
+  </div>
+
+  <main class="cartao">
+    <div class="progresso" id="progresso"><span></span><span></span><span></span><span></span></div>
+    <!-- Passo 1: nome -->
+    <section class="passo ativo" id="p-nome">
+      <h1>Olá! Que bom ter você aqui 💚</h1>
+      <p class="sub">Leva menos de um minuto — e você concorre aos prêmios dos nossos patrocinadores! 🎁</p>
+      <label for="nome">Qual é o seu nome?</label>
+      <input type="text" id="nome" autocomplete="name" placeholder="Seu nome completo" maxlength="80">
+      <p class="erro" id="erro-nome"></p>
+      <div class="botoes"><button class="grande" onclick="confirmarNome()">Continuar</button></div>
+    </section>
+
+    <!-- Passo 2: já doou sangue? -->
+    <section class="passo" id="p-doador">
+      <h2><span class="ola"></span>, você já é doador(a) de sangue?</h2>
+      <div class="botoes">
+        <button class="grande" onclick="definirDoador(true)">Sim, já doei</button>
+        <button class="grande secundario" onclick="definirDoador(false)">Ainda não</button>
+      </div>
+      <div class="botoes"><button class="secundario pequeno" onclick="irPara('p-nome')">← Voltar</button></div>
+    </section>
+
+    <!-- Passo 3: telefone -->
+    <section class="passo" id="p-telefone">
+      <h2 id="titulo-telefone"></h2>
+      <div class="destaque" id="aviso-doadores" style="display:none">
+        Vamos te adicionar no nosso <b>grupo dos doadores</b> para te contar como e onde doar sangue. 🩸
+      </div>
+      <label for="telefone">Seu telefone (WhatsApp)</label>
+      <input type="tel" id="telefone" inputmode="numeric" autocomplete="tel" placeholder="(00) 00000-0000">
+      <label class="consentimento">
+        <input type="checkbox" id="consentimento" checked>
+        Autorizo o uso do meu nome e telefone para contato e participação nos grupos da campanha.
+      </label>
+      <p class="erro" id="erro-telefone"></p>
+      <div class="botoes">
+        <button class="secundario" onclick="irPara('p-doador')">← Voltar</button>
+        <button class="grande" onclick="confirmarTelefone()">Continuar</button>
+      </div>
+    </section>
+
+    <!-- Passo 4: interesse no projeto -->
+    <section class="passo" id="p-projeto">
+      <h2>Você tem interesse em fazer parte do projeto <span style="color:var(--verde)">Histórias que Continuam</span>?</h2>
+      <p class="sub">Um projeto para conscientizar e apoiar a doação de órgãos e sangue.</p>
+      <div class="botoes">
+        <button class="grande" onclick="definirProjeto(true)">Sim, quero participar!</button>
+        <button class="grande secundario" onclick="definirProjeto(false)">Agora não</button>
+      </div>
+      <div class="botoes"><button class="secundario pequeno" onclick="irPara('p-telefone')">← Voltar</button></div>
+    </section>
+
+    <!-- Passo 5: final -->
+    <section class="passo centro" id="p-final">
+      <div class="icone-final">💚</div>
+      <h2 id="titulo-final"></h2>
+      <p id="texto-final"></p>
+      <div class="botoes" style="justify-content:center">
+        <button onclick="reiniciar()">Novo cadastro</button>
+      </div>
+      <p class="dica" id="contagem"></p>
+    </section>
+  </main>
+  </div>
+
+  <section class="patrocinadores" id="patrocinadores"></section>
+
+  <!-- Acesso ao painel interno: dois toques na logo -->
+  <div class="modal" id="modal-acesso">
+    <div class="cartao">
+      <h2>Painel interno</h2>
+      <label for="senha-painel">Senha</label>
+      <input type="password" id="senha-painel" inputmode="numeric" maxlength="12" autocomplete="off">
+      <p class="erro" id="erro-senha"></p>
+      <div class="botoes">
+        <button class="secundario" onclick="fecharAcesso()">Cancelar</button>
+        <button class="grande" onclick="entrarPainel()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/patrocinadores.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const estado = { nome: '', doador: null, telefone: '' };
+    let timerReinicio = null;
+
+    const $ = id => document.getElementById(id);
+    aplicarMascara($('telefone'));
+    renderizarPatrocinadores($('patrocinadores'));
+
+    const ORDEM = ['p-nome', 'p-doador', 'p-telefone', 'p-projeto', 'p-final'];
+
+    function irPara(passo) {
+      document.querySelectorAll('.passo').forEach(p => p.classList.toggle('ativo', p.id === passo));
+      const n = ORDEM.indexOf(passo);
+      document.querySelectorAll('#progresso span').forEach((s, i) => s.classList.toggle('feito', i <= n));
+      const campo = document.querySelector('#' + passo + ' input[type=text], #' + passo + ' input[type=tel]');
+      if (campo) setTimeout(() => campo.focus(), 50);
+    }
+
+    function confirmarNome() {
+      const nome = limparNome($('nome').value);
+      if (!nomeValido(nome)) { $('erro-nome').textContent = 'Por favor, informe seu nome.'; return; }
+      $('erro-nome').textContent = '';
+      estado.nome = nome;
+      document.querySelectorAll('.ola').forEach(e => e.textContent = primeiroNome(nome));
+      irPara('p-doador');
+    }
+
+    function definirDoador(sim) {
+      estado.doador = sim;
+      $('titulo-telefone').textContent = sim
+        ? 'Que incrível, ' + primeiroNome(estado.nome) + '! Obrigado por salvar vidas. 🩸'
+        : 'Sem problemas, ' + primeiroNome(estado.nome) + '! Sempre é tempo de começar.';
+      $('aviso-doadores').style.display = sim ? 'none' : '';
+      irPara('p-telefone');
+    }
+
+    function confirmarTelefone() {
+      // Sem autorização: a pessoa não entra em nenhum grupo e nada é salvo
+      if (!$('consentimento').checked) {
+        $('erro-telefone').textContent = '';
+        $('titulo-final').textContent = 'Tudo bem, ' + primeiroNome(estado.nome) + '!';
+        $('texto-final').innerHTML = 'Respeitamos sua escolha: seus dados <b>não foram salvos</b> e você não será adicionado(a) aos grupos. Obrigado por passar por aqui! 💚';
+        irPara('p-final');
+        iniciarContagem();
+        return;
+      }
+      if (!telefoneValido($('telefone').value)) { $('erro-telefone').textContent = 'Informe um telefone válido com DDD.'; return; }
+      $('erro-telefone').textContent = '';
+      estado.telefone = formatarTelefone($('telefone').value);
+      irPara('p-projeto');
+    }
+
+    function definirProjeto(sim) {
+      const grupos = [];
+      if (!estado.doador) grupos.push(GRUPO_DOADORES);
+      if (sim) grupos.push(GRUPO_PROJETO);
+
+      if (grupos.length) salvar(grupos, sim);
+
+      const pn = primeiroNome(estado.nome);
+      let titulo, texto;
+      if (estado.doador && sim) {
+        titulo = 'Bem-vindo(a) ao projeto, ' + pn + '!';
+        texto = 'Em breve vamos te adicionar no grupo do projeto <b>Histórias que Continuam</b>.';
+      } else if (estado.doador && !sim) {
+        titulo = 'Obrigado, ' + pn + '!';
+        texto = 'Continue doando — cada doação salva até 4 vidas. Se mudar de ideia, é só voltar aqui. 💚';
+      } else if (!estado.doador && sim) {
+        titulo = 'Que alegria, ' + pn + '!';
+        texto = 'Em breve vamos te adicionar em <b>ambos os grupos</b>: o grupo dos doadores e o grupo do projeto <b>Histórias que Continuam</b>.';
+      } else {
+        titulo = 'Obrigado, ' + pn + '!';
+        texto = 'Em breve vamos te adicionar no <b>grupo dos doadores</b> para te ajudar a dar o primeiro passo.';
+      }
+      // Quem entrou em algum grupo já está concorrendo no sorteio
+      if (grupos.length) {
+        texto += '<span class="destaque" style="display:block;margin-top:16px">🎁 E você <b>já está participando do sorteio</b> dos prêmios dos nossos patrocinadores. Boa sorte!</span>';
+      }
+      $('titulo-final').textContent = titulo;
+      $('texto-final').innerHTML = texto;
+      irPara('p-final');
+      iniciarContagem();
+    }
+
+    function salvar(grupos, interesseProjeto) {
+      const lista = DB.ler(DB.CAMPANHA);
+      const digitos = soDigitos(estado.telefone);
+      const existente = lista.find(r => soDigitos(r.telefone) === digitos);
+      if (existente) {
+        // Mesmo telefone já cadastrado: atualiza os dados e soma os grupos
+        existente.nome = estado.nome;
+        existente.doador = estado.doador;
+        existente.interesseProjeto = existente.interesseProjeto || interesseProjeto;
+        existente.grupos = [...new Set([...(existente.grupos || []), ...grupos])];
+        existente.atualizadoEm = new Date().toISOString();
+      } else {
+        lista.push({
+          id: novoId(),
+          nome: estado.nome,
+          telefone: estado.telefone,
+          doador: estado.doador,
+          interesseProjeto,
+          grupos,
+          adicionado: false,
+          data: new Date().toISOString()
+        });
+      }
+      DB.gravar(DB.CAMPANHA, lista);
+    }
+
+    function iniciarContagem() {
+      let s = 15;
+      clearInterval(timerReinicio);
+      $('contagem').textContent = `Voltando ao início em ${s}s...`;
+      timerReinicio = setInterval(() => {
+        s--;
+        $('contagem').textContent = `Voltando ao início em ${s}s...`;
+        if (s <= 0) reiniciar();
+      }, 1000);
+    }
+
+    function reiniciar() {
+      clearInterval(timerReinicio);
+      estado.nome = ''; estado.doador = null; estado.telefone = '';
+      $('nome').value = ''; $('telefone').value = ''; $('consentimento').checked = true;
+      irPara('p-nome');
+    }
+
+    /* ---------- Acesso escondido ao painel: dois toques/cliques seguidos na logo ---------- */
+    let ultimoToque = 0;
+    $('logo-acesso').addEventListener('pointerup', () => {
+      const agora = Date.now();
+      if (agora - ultimoToque < 450) { ultimoToque = 0; abrirAcesso(); }
+      else ultimoToque = agora;
+    });
+
+    function abrirAcesso() {
+      clearInterval(timerReinicio);
+      $('senha-painel').value = ''; $('erro-senha').textContent = '';
+      $('modal-acesso').classList.add('aberto');
+      setTimeout(() => $('senha-painel').focus(), 50);
+    }
+    function fecharAcesso() { $('modal-acesso').classList.remove('aberto'); }
+    function entrarPainel() {
+      if ($('senha-painel').value === pinAtual()) {
+        sessionStorage.setItem('hqc_logado', '1');
+        location.href = 'inicio.html';
+      } else {
+        $('erro-senha').textContent = 'Senha incorreta.';
+        $('senha-painel').value = '';
+      }
+    }
+    $('senha-painel').addEventListener('keydown', e => { if (e.key === 'Enter') entrarPainel(); if (e.key === 'Escape') fecharAcesso(); });
+
+    // Enter avança
+    $('nome').addEventListener('keydown', e => { if (e.key === 'Enter') confirmarNome(); });
+    $('telefone').addEventListener('keydown', e => { if (e.key === 'Enter') confirmarTelefone(); });
+    irPara('p-nome');
+  </script>
+</body>
+</html>
